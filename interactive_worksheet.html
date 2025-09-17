@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
     <!-- Chosen Palette: Warm Neutrals (Light beige background, white cards, teal accent) -->
     <!-- Application Structure Plan: A single-page, step-by-step vertical layout mirroring the worksheet's 1교시 and 2교시 flow. This linear structure is intuitive for students completing a task. Key interactions include text inputs for brainstorming and a dynamic table for adding/removing equipment, making the planning process flexible. A final 'Print' button provides a tangible output for classroom use. -->
-    <!-- Visualization & Content Choices: Report Info: Worksheet sections -> Goal: Guide student brainstorming & planning -> Presentation: Titled cards with text areas for each question -> Interaction: Dynamic table for adding/removing tools, print functionality for final output -> Justification: Mimics the worksheet flow in an interactive digital format, enhancing engagement and providing a useful final document. No charts are needed. Library/Method: Vanilla JS for DOM manipulation. -->
+    <!-- Visualization & Content Choices: Report Info: Worksheet sections -> Goal: Guide student brainstorming & planning -> Presentation: Titled cards with text areas for each question -> Interaction: Dynamic list items for rules and tools, a dynamic table for tools, and print functionality for final output. This allows for flexible and detailed planning. No charts are needed. Library/Method: Vanilla JS for DOM manipulation. -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
         body {
@@ -85,6 +85,11 @@
         .remove-button:hover {
             background-color: #fee2e2;
         }
+        .dynamic-list-item {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
 
         @media print {
             body {
@@ -142,15 +147,27 @@
                     </div>
 
                     <div>
-                        <label for="original-rules" class="question-label">2. 종목의 원래 규칙과 사용하는 도구를 분석해 보세요.</label>
-                        <textarea id="original-rules" class="input-field" rows="3" placeholder="원래 규칙을 적어보세요."></textarea>
-                        <textarea id="original-tools" class="input-field mt-2" rows="2" placeholder="사용하는 도구를 적어보세요."></textarea>
+                        <label class="question-label">2. 종목의 원래 규칙과 사용하는 도구를 분석해 보세요.</label>
+                        <div id="original-rules-container" class="space-y-2 mb-2"></div>
+                        <button id="add-original-rule" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 원래 규칙 추가하기
+                        </button>
+                        <div id="original-tools-container" class="space-y-2 mt-4 mb-2"></div>
+                        <button id="add-original-tool" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 원래 도구 추가하기
+                        </button>
                     </div>
 
                     <div>
-                        <label for="new-rules" class="question-label">3. 원래 규칙을 우리 모둠만의 재미있는 규칙으로 바꿔 보세요!</label>
-                        <textarea id="new-rules" class="input-field" rows="3" placeholder="새로운 규칙을 만들어보세요."></textarea>
-                        <textarea id="new-tools" class="input-field mt-2" rows="2" placeholder="새로운 도구를 상상해보세요."></textarea>
+                        <label class="question-label">3. 원래 규칙을 우리 모둠만의 재미있는 규칙으로 바꿔 보세요!</label>
+                        <div id="new-rules-container" class="space-y-2 mb-2"></div>
+                        <button id="add-new-rule" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 새로운 규칙 추가하기
+                        </button>
+                        <div id="new-tools-container" class="space-y-2 mt-4 mb-2"></div>
+                        <button id="add-new-tool" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 새로운 도구 추가하기
+                        </button>
                     </div>
 
                      <div>
@@ -168,9 +185,23 @@
                     <div>
                         <label class="question-label">1. 우리 팀의 올림픽 종목 이름과 구체적인 규칙을 정해 보세요.</label>
                         <input type="text" id="sport-name" class="input-field mb-2" placeholder="종목 이름">
-                        <textarea id="game-method" class="input-field mb-2" rows="4" placeholder="게임 방법"></textarea>
-                        <textarea id="scoring" class="input-field mb-2" rows="2" placeholder="점수 정하기"></textarea>
-                        <textarea id="penalty" class="input-field" rows="2" placeholder="벌칙 또는 주의할 점"></textarea>
+                        <label class="question-label mt-4">게임 방법</label>
+                        <div id="game-method-container" class="space-y-2 mb-2"></div>
+                        <button id="add-game-method" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 게임 방법 추가하기
+                        </button>
+
+                        <label class="question-label mt-4">점수 정하기</label>
+                        <div id="scoring-container" class="space-y-2 mb-2"></div>
+                        <button id="add-scoring" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 점수 정하기 추가하기
+                        </button>
+
+                        <label class="question-label mt-4">반칙 또는 주의할 점</label>
+                        <div id="penalty-container" class="space-y-2 mb-2"></div>
+                        <button id="add-penalty" class="no-print mt-2 w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors add-button">
+                            ＋ 반칙 또는 주의할 점 추가하기
+                        </button>
                     </div>
                     
                     <div>
@@ -209,7 +240,31 @@
             const addToolBtn = document.getElementById('add-tool-btn');
             const toolsTableBody = document.getElementById('tools-table-body');
 
-            const createNewRow = () => {
+            const addDynamicInput = (containerId, placeholder) => {
+                const container = document.getElementById(containerId);
+                const row = document.createElement('div');
+                row.className = 'dynamic-list-item';
+                
+                row.innerHTML = `
+                    <textarea class="input-field flex-grow" rows="1" placeholder="${placeholder}"></textarea>
+                    <button class="remove-button p-2 rounded-full text-sm no-print">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                `;
+                
+                container.appendChild(row);
+
+                row.querySelector('.remove-button').addEventListener('click', () => {
+                    row.remove();
+                });
+                const textarea = row.querySelector('textarea');
+                textarea.addEventListener('keyup', e => {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = `${e.target.scrollHeight}px`;
+                });
+            };
+
+            const createNewTableRow = () => {
                 const row = document.createElement('tr');
                 row.className = 'border-b border-slate-200';
                 
@@ -230,21 +285,27 @@
                 });
             };
             
-            addToolBtn.addEventListener('click', createNewRow);
+            // 이벤트 리스너 설정
+            document.getElementById('add-original-rule').addEventListener('click', () => addDynamicInput('original-rules-container', '규칙을 추가하세요.'));
+            document.getElementById('add-original-tool').addEventListener('click', () => addDynamicInput('original-tools-container', '도구를 추가하세요.'));
+            document.getElementById('add-new-rule').addEventListener('click', () => addDynamicInput('new-rules-container', '새로운 규칙을 추가하세요.'));
+            document.getElementById('add-new-tool').addEventListener('click', () => addDynamicInput('new-tools-container', '새로운 도구를 추가하세요.'));
+            document.getElementById('add-game-method').addEventListener('click', () => addDynamicInput('game-method-container', '게임 방법을 추가하세요.'));
+            document.getElementById('add-scoring').addEventListener('click', () => addDynamicInput('scoring-container', '점수 정하는 방법을 추가하세요.'));
+            document.getElementById('add-penalty').addEventListener('click', () => addDynamicInput('penalty-container', '반칙 또는 주의할 점을 추가하세요.'));
+            addToolBtn.addEventListener('click', createNewTableRow);
 
-            // 초기에 3개의 행을 만듭니다.
-            createNewRow();
-            createNewRow();
-            createNewRow();
-
-            // Textarea 높이 자동 조절
-            const textareas = document.querySelectorAll('textarea');
-            textareas.forEach(textarea => {
-                textarea.addEventListener('keyup', e => {
-                    textarea.style.height = 'auto';
-                    textarea.style.height = `${e.target.scrollHeight}px`;
-                });
-            });
+            // 초기 행/입력칸 생성
+            addDynamicInput('original-rules-container', '원래 규칙을 적어보세요.');
+            addDynamicInput('original-tools-container', '사용하는 도구를 적어보세요.');
+            addDynamicInput('new-rules-container', '새로운 규칙을 만들어보세요.');
+            addDynamicInput('new-tools-container', '새로운 도구를 상상해보세요.');
+            addDynamicInput('game-method-container', '게임 방법을 적어보세요.');
+            addDynamicInput('scoring-container', '점수 정하는 방법을 적어보세요.');
+            addDynamicInput('penalty-container', '반칙 또는 주의할 점을 적어보세요.');
+            createNewTableRow();
+            createNewTableRow();
+            createNewTableRow();
         });
     </script>
 </body>
